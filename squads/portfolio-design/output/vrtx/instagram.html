@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080">
+  <title>VRTX — Post Instagram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,900;1,300&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 1080px; height: 1080px; overflow: hidden; background: #0D0D0D; }
+
+    .post {
+      width: 1080px;
+      height: 1080px;
+      background: #0D0D0D;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 80px;
+      overflow: hidden;
+    }
+
+    /* Background geometric element */
+    .post-bg {
+      position: absolute;
+      top: -120px;
+      right: -80px;
+      width: 680px;
+      height: 680px;
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .post-bg::before {
+      content: '';
+      position: absolute;
+      inset: 60px;
+      border: 1px solid rgba(255,255,255,0.03);
+      border-radius: 50%;
+    }
+    .post-bg::after {
+      content: '';
+      position: absolute;
+      inset: 130px;
+      border: 1px solid rgba(255,255,255,0.025);
+      border-radius: 50%;
+    }
+
+    /* Top bar */
+    .post-top {
+      position: absolute;
+      top: 64px;
+      left: 80px;
+      right: 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .post-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.25);
+      text-transform: uppercase;
+    }
+    .post-season {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.18);
+    }
+
+    /* Red accent bar */
+    .post-accent {
+      width: 48px;
+      height: 2px;
+      background: #E8150D;
+      margin-bottom: 28px;
+    }
+
+    /* Label */
+    .post-label {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.28);
+      margin-bottom: 20px;
+    }
+
+    /* Main headline */
+    .post-headline {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 196px;
+      line-height: 0.82;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+    }
+
+    /* Divider line */
+    .post-divider {
+      position: absolute;
+      right: 80px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1px;
+      height: 200px;
+      background: rgba(255,255,255,0.07);
+    }
+  </style>
+</head>
+<body>
+  <div class="post">
+
+    <!-- Geometric background -->
+    <div class="post-bg"></div>
+
+    <!-- Vertical divider line -->
+    <div class="post-divider"></div>
+
+    <!-- Top bar -->
+    <div class="post-top">
+      <span class="post-logo">VRTX</span>
+      <span class="post-season">SS 26</span>
+    </div>
+
+    <!-- Bottom content -->
+    <div class="post-accent"></div>
+    <p class="post-label">Nova coleção</p>
+    <h1 class="post-headline">
+      GEOMETRIA/<br>ATITUDE.
+    </h1>
+
+  </div>
+</body>
+</html>

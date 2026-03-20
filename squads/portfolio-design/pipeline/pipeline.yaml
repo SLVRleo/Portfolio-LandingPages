@@ -1,0 +1,45 @@
+steps:
+  - id: checkpoint-brand-selection
+    file: 01-checkpoint-brand-selection.md
+    type: checkpoint
+
+  - id: beatriz-branding
+    file: 02-beatriz-branding.md
+    agent: beatriz-branding
+    execution: subagent
+
+  - id: checkpoint-brief
+    file: 03-checkpoint-brief.md
+    type: checkpoint
+
+  - id: claudio-copy
+    file: 04-claudio-copy.md
+    agent: claudio-copy
+    execution: inline
+
+  - id: checkpoint-copy
+    file: 05-checkpoint-copy.md
+    type: checkpoint
+
+  - id: lara-layout
+    file: 06-lara-layout.md
+    agent: lara-layout
+    execution: inline
+
+  - id: igor-instagram
+    file: 07-igor-instagram.md
+    agent: igor-instagram
+    execution: inline
+
+  - id: checkpoint-visual
+    file: 08-checkpoint-visual.md
+    type: checkpoint
+
+  - id: renata-revisao
+    file: 09-renata-revisao.md
+    agent: renata-revisao
+    execution: inline
+
+  - id: checkpoint-final
+    file: 10-checkpoint-final.md
+    type: checkpoint

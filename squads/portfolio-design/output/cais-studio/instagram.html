@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Cais Studio — Instagram Post</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #C8C4BC;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .post {
+      width: 1080px;
+      height: 1080px;
+      background: #F8F5EF;
+      padding: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* ZONA SUPERIOR */
+    .zona-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .marca-label {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 13px;
+      color: #BFB49A;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+    }
+
+    .numero-label {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 13px;
+      color: #BFB49A;
+      letter-spacing: 0.06em;
+    }
+
+    /* ZONA CENTRAL */
+    .zona-central {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 0;
+    }
+
+    .produto-placeholder {
+      width: 480px;
+      height: 480px;
+      background: #EDE9E0;
+      position: relative;
+    }
+
+    .produto-caption {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: 14px;
+      color: #8A8078;
+      letter-spacing: 0.02em;
+    }
+
+    /* ZONA INFERIOR */
+    .zona-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 64px;
+      color: #1A1A1A;
+      letter-spacing: -0.02em;
+      line-height: 0.95;
+    }
+
+    .produto-info {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .produto-info-nome {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 12px;
+      color: #BFB49A;
+      letter-spacing: 0.04em;
+    }
+
+    .produto-info-preco {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 12px;
+      color: #BFB49A;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="post">
+
+    <!-- ZONA SUPERIOR -->
+    <div class="zona-top">
+      <span class="marca-label">Cais Studio</span>
+      <span class="numero-label">N.° 07</span>
+    </div>
+
+    <!-- ZONA CENTRAL -->
+    <div class="zona-central">
+      <div class="produto-placeholder">
+        <span class="produto-caption">Cerâmica · 2026</span>
+      </div>
+    </div>
+
+    <!-- ZONA INFERIOR -->
+    <div class="zona-bottom">
+      <span class="tagline">Feito<br>devagar.</span>
+      <div class="produto-info">
+        <span class="produto-info-nome">Tigela N.° 07</span>
+        <span class="produto-info-preco">R$ 280</span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

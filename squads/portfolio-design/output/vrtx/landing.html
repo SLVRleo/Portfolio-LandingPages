@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VRTX — Só o essencial. Completamente.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,700;0,900;1,300&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:    #0D0D0D;
+      --offwhite: #F5F5F0;
+      --white:    #FFFFFF;
+      --gray:     #1A1A1A;
+      --muted:    #888880;
+      --red:      #E8150D;
+      --rose:     #C06878;
+      --border-d: rgba(255,255,255,0.07);
+      --border-l: rgba(26,26,26,0.09);
+    }
+
+    html { overflow-x: hidden; }
+    body {
+      background: var(--black);
+      color: var(--gray);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── CURSOR ──────────────────────────────── */
+    .cur-dot, .cur-ring {
+      position: fixed; pointer-events: none;
+      z-index: 9999; border-radius: 50%;
+      transform: translate(-50%,-50%); will-change: transform;
+    }
+    .cur-dot  { width:5px; height:5px; background:var(--white); top:0; left:0; }
+    .cur-ring {
+      width:32px; height:32px; border:1px solid rgba(255,255,255,0.4);
+      top:0; left:0;
+      transition: width .3s, height .3s, border-color .3s;
+    }
+    .cur-ring.hover { width:52px; height:52px; border-color:var(--rose); }
+    .cur-ring.light { border-color:rgba(26,26,26,0.3); }
+    .cur-ring.light.hover { border-color:var(--rose); }
+    .cur-dot.light { background:var(--gray); }
+
+    /* ─── BG CANVAS ───────────────────────────── */
+    #bg-canvas {
+      position:fixed; top:0; left:0;
+      width:100%; height:100%;
+      z-index:0; pointer-events:none;
+    }
+
+    /* ─── SMOOTH WRAP ─────────────────────────── */
+    #smooth-wrap { position:fixed; top:0; left:0; width:100%; z-index:1; will-change:transform; }
+    #scroll-proxy { position:relative; z-index:-1; }
+
+    /* ─── NAV ─────────────────────────────────── */
+    .site-nav {
+      position:fixed; top:0; left:0; right:0; z-index:500;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:26px 56px;
+      transition: background .5s, padding .4s;
+    }
+    .site-nav.on-light {
+      background:rgba(245,245,240,0.95);
+      backdrop-filter:blur(20px);
+      padding:17px 56px;
+      border-bottom:1px solid var(--border-l);
+    }
+    .nav-logo {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:900; font-size:19px;
+      letter-spacing:.14em; color:var(--white);
+      text-decoration:none; transition:color .4s;
+    }
+    .site-nav.on-light .nav-logo { color:var(--gray); }
+    .nav-links { display:flex; gap:38px; align-items:center; }
+    .nav-link {
+      font-size:10px; font-weight:400;
+      letter-spacing:.18em; text-transform:uppercase;
+      color:rgba(255,255,255,0.38); text-decoration:none; transition:color .3s;
+    }
+    .site-nav.on-light .nav-link { color:var(--muted); }
+    .nav-link:hover { color:var(--white); }
+    .site-nav.on-light .nav-link:hover { color:var(--gray); }
+    .nav-cart {
+      font-size:10px; font-weight:400; letter-spacing:.13em;
+      text-transform:uppercase; color:rgba(255,255,255,0.28); cursor:none; transition:color .3s;
+    }
+    .site-nav.on-light .nav-cart { color:var(--muted); }
+
+    /* ─── HERO ────────────────────────────────── */
+    .hero {
+      background:transparent;
+      height:100vh; min-height:700px;
+      position:relative; overflow:visible;
+      display:flex; flex-direction:column;
+      justify-content:space-between;
+      padding:140px 56px 80px;
+      border-bottom:1px solid var(--border-d);
+    }
+
+    /* Stacked brand */
+    .hero-brand {
+      position:absolute;
+      top:50%; left:0; right:0;
+      transform:translateY(-55%);
+      text-align:center;
+      pointer-events:none; user-select:none;
+    }
+    .hb-text {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:900;
+      font-size:clamp(200px,34vw,460px);
+      text-transform:uppercase;
+      letter-spacing:-0.03em;
+      line-height:1;
+      text-align:center;
+      width:100%;
+      display:block;
+    }
+    .hb-main { position:relative; color:var(--white); z-index:2; }
+    .hb-echo {
+      position:absolute; top:0; left:0;
+      color:transparent;
+      -webkit-text-stroke-width:1.5px;
+      -webkit-text-stroke-color:rgba(255,255,255,0.5); /* overridden per-copy by JS */
+    }
+
+    /* Hero foot */
+    .hero-foot {
+      position:relative; z-index:2;
+      display:flex; align-items:flex-end;
+      justify-content:space-between;
+      margin-top:auto;
+    }
+    .hero-left-foot {}
+    .hero-season {
+      font-size:10px; font-weight:400;
+      letter-spacing:.26em; text-transform:uppercase;
+      color:var(--rose); margin-bottom:14px;
+    }
+    .hero-sub {
+      font-size:15px; font-weight:300;
+      color:rgba(255,255,255,0.38);
+      line-height:1.6; max-width:260px;
+    }
+    .hero-right-foot {
+      display:flex; flex-direction:column;
+      align-items:flex-end; gap:20px;
+    }
+    .hero-index {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:300; font-style:italic;
+      font-size:13px; letter-spacing:.09em;
+      color:rgba(255,255,255,0.14); text-align:right; line-height:1.9;
+    }
+    .hero-cta {
+      display:inline-flex; align-items:center; gap:12px;
+      font-size:11px; font-weight:400;
+      letter-spacing:.15em; text-transform:uppercase;
+      color:var(--white); text-decoration:none; transition:gap .35s;
+    }
+    .hero-cta:hover { gap:22px; }
+    .hero-cta-arr { color:var(--red); }
+
+    .hero-vr {
+      position:absolute; left:50%; top:18%; bottom:18%;
+      width:1px; background:rgba(255,255,255,0.05); pointer-events:none;
+    }
+    .hero-scroll {
+      position:absolute; bottom:84px; right:56px;
+      display:flex; align-items:center; gap:14px;
+      font-size:9px; font-weight:400;
+      letter-spacing:.28em; text-transform:uppercase;
+      color:rgba(255,255,255,0.16);
+    }
+    .hero-scroll::before { content:''; width:28px; height:1px; background:rgba(255,255,255,0.16); }
+
+    /* ─── TICKERS ─────────────────────────────── */
+    .ticker {
+      background:rgba(13,13,13,0.96);
+      border-bottom:1px solid var(--border-d);
+      padding:13px 0; overflow:hidden;
+    }
+    .ticker-track {
+      display:flex; white-space:nowrap;
+      animation:tickerFwd 20s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state:paused; }
+    .ticker-item {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:700; font-size:14px;
+      letter-spacing:.12em; text-transform:uppercase;
+      color:rgba(255,255,255,0.16); padding:0 30px; flex-shrink:0;
+    }
+    .tdot { color:var(--rose); margin:0 4px; }
+
+    .ticker2 {
+      background:var(--offwhite);
+      border-top:1px solid var(--border-l); border-bottom:1px solid var(--border-l);
+      padding:11px 0; overflow:hidden;
+    }
+    .ticker2-track {
+      display:flex; white-space:nowrap;
+      animation:tickerFwd 28s linear infinite reverse;
+    }
+    .ticker2-item {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:300; font-style:italic;
+      font-size:14px; letter-spacing:.07em; text-transform:uppercase;
+      color:rgba(26,26,26,0.2); padding:0 26px; flex-shrink:0;
+    }
+
+    /* ─── COLEÇÃO ─────────────────────────────── */
+    .colecao { background:var(--offwhite); padding:100px 56px 80px; }
+
+    .section-eyebrow {
+      font-size:10px; font-weight:400;
+      letter-spacing:.22em; text-transform:uppercase;
+      color:var(--rose); margin-bottom:10px;
+    }
+    .section-title-lg {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:900; letter-spacing:-.02em;
+      text-transform:uppercase; color:var(--gray);
+      font-size:clamp(44px,6vw,80px); line-height:.9;
+    }
+    .colecao-head {
+      display:grid; grid-template-columns:1fr 1fr;
+      align-items:end; gap:24px;
+      margin-bottom:44px; padding-bottom:28px;
+      border-bottom:1px solid var(--border-l);
+    }
+    .colecao-body {
+      font-size:14px; font-weight:300;
+      color:var(--muted); line-height:1.75;
+      max-width:380px; align-self:end;
+    }
+
+    /* Product grid */
+    .prod-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; }
+    .pc  { position:relative; background:var(--black); overflow:hidden; cursor:none; }
+    .pci { position:relative; width:100%; padding-bottom:118%; }
+    .pc-img {
+      position:absolute; inset:0; width:100%; height:100%;
+      object-fit:cover; object-position:center top;
+      opacity:0.88;
+      transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);
+    }
+    .pc:hover .pc-img { opacity:0.68; transform:scale(1.06); }
+    .pc-num {
+      position:absolute; top:18px; left:22px;
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:900; font-size:96px;
+      color:rgba(255,255,255,0.035); line-height:1;
+      letter-spacing:-.04em; pointer-events:none; user-select:none;
+    }
+    .pc-ov {
+      position:absolute; inset:0;
+      background:linear-gradient(to top,rgba(13,13,13,.92) 0%,rgba(13,13,13,.12) 55%,transparent 100%);
+      transition:background .5s;
+    }
+    .pc:hover .pc-ov {
+      background:linear-gradient(to top,rgba(13,13,13,.97) 0%,rgba(13,13,13,.3) 60%,rgba(13,13,13,.08) 100%);
+    }
+    .pc-info { position:absolute; bottom:0; left:0; right:0; padding:26px 26px 30px; }
+    .pc-tag {
+      display:inline-block; font-size:9px; font-weight:400;
+      letter-spacing:.18em; text-transform:uppercase;
+      color:rgba(255,255,255,0.28);
+      border:1px solid rgba(255,255,255,.10); padding:3px 9px; margin-bottom:10px;
+    }
+    .pc-name {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:700; font-size:21px;
+      letter-spacing:.03em; text-transform:uppercase;
+      color:var(--white); line-height:1; margin-bottom:7px;
+    }
+    .pc-row { display:flex; justify-content:space-between; align-items:center; }
+    .pc-color { font-size:10px; font-weight:300; letter-spacing:.08em; color:rgba(255,255,255,.26); }
+    .pc-price { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:17px; color:var(--white); }
+    .pc::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:var(--rose); transform:scaleX(0); transform-origin:left;
+      transition:transform .4s cubic-bezier(.16,1,.3,1); z-index:10;
+    }
+    .pc:hover::before { transform:scaleX(1); }
+
+    .txt-block {
+      background:var(--offwhite);
+      display:flex; flex-direction:column; justify-content:space-between; padding:46px;
+    }
+    .txt-block-title {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:900; letter-spacing:-.02em;
+      text-transform:uppercase; color:var(--gray);
+      font-size:clamp(34px,4vw,54px); line-height:.92;
+    }
+    .arrow-link {
+      display:inline-flex; align-items:center; gap:10px;
+      font-size:11px; font-weight:400;
+      letter-spacing:.14em; text-transform:uppercase;
+      color:var(--gray); text-decoration:none; transition:gap .3s;
+    }
+    .arrow-link:hover { gap:18px; }
+    .arrow-link .arr { color:var(--red); }
+    .colecao-foot { display:flex; justify-content:flex-end; margin-top:34px; }
+
+    /* ─── LOOKBOOK CAROUSEL ──────────────────── */
+    .lookbook {
+      background:var(--black);
+      border-top:1px solid var(--border-d); border-bottom:1px solid var(--border-d);
+      padding:52px 0 56px;
+    }
+    .lb-head {
+      display:flex; align-items:flex-end; justify-content:space-between;
+      padding:0 56px 28px;
+    }
+    .lb-title {
+      font-family:'Barlow Condensed',sans-serif; font-weight:900;
+      font-size:clamp(28px,3.5vw,44px); letter-spacing:-.02em;
+      text-transform:uppercase; color:var(--white); line-height:.95;
+    }
+    .lb-nav { display:flex; gap:6px; }
+    .lb-btn {
+      width:38px; height:38px; border:1px solid rgba(255,255,255,.12);
+      background:transparent; color:rgba(255,255,255,.45);
+      font-size:15px; cursor:none; display:flex; align-items:center; justify-content:center;
+      transition:border-color .3s, color .3s;
+    }
+    .lb-btn:hover { border-color:var(--white); color:var(--white); }
+    .lb-wrap {
+      overflow-x:auto; overflow-y:hidden;
+      cursor:grab; user-select:none;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+    }
+    .lb-wrap::-webkit-scrollbar { display:none; }
+    .lb-wrap.dragging { cursor:grabbing; }
+    .lb-track { display:flex; gap:3px; padding:0 56px; width:max-content; }
+    .lb-item {
+      flex:0 0 240px; height:340px;
+      position:relative; overflow:hidden; cursor:none;
+    }
+    .lb-item img {
+      width:100%; height:100%; object-fit:cover; object-position:center top;
+      transition: transform .55s cubic-bezier(.16,1,.3,1);
+    }
+    .lb-item:hover img { transform:scale(1.05); }
+    .lb-item::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(to top,rgba(13,13,13,.75) 0%,transparent 55%);
+      transition:background .4s;
+    }
+    .lb-item:hover::after { background:linear-gradient(to top,rgba(13,13,13,.88) 0%,rgba(13,13,13,.1) 65%,transparent 100%); }
+    .lb-info {
+      position:absolute; bottom:0; left:0; right:0;
+      padding:16px 18px 20px; z-index:1;
+    }
+    .lb-name {
+      font-family:'Barlow Condensed',sans-serif; font-weight:700;
+      font-size:15px; letter-spacing:.04em; text-transform:uppercase;
+      color:var(--white); line-height:1; margin-bottom:3px;
+    }
+    .lb-price { font-size:12px; font-weight:300; color:rgba(255,255,255,.45); letter-spacing:.06em; }
+    .lb-item::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:var(--rose); transform:scaleX(0); transform-origin:left;
+      transition:transform .4s cubic-bezier(.16,1,.3,1); z-index:10;
+    }
+    .lb-item:hover::before { transform:scaleX(1); }
+
+    /* ─── MODAL ─────────────────────────────── */
+    .modal-backdrop {
+      position:fixed; inset:0; z-index:800;
+      background:rgba(13,13,13,0); pointer-events:none;
+      transition:background .45s;
+    }
+    .modal-backdrop.open { background:rgba(13,13,13,.82); pointer-events:all; }
+    .modal {
+      position:fixed; top:0; right:0; bottom:0; z-index:900;
+      width:min(840px,95vw);
+      background:var(--offwhite);
+      transform:translateX(102%);
+      transition:transform .55s cubic-bezier(.16,1,.3,1);
+      display:grid; grid-template-columns:1fr 1fr;
+      overflow-y:auto; cursor:auto;
+    }
+    .modal.open { transform:translateX(0); }
+    .modal-photo { position:sticky; top:0; height:100vh; overflow:hidden; }
+    .modal-photo img { width:100%; height:100%; object-fit:cover; object-position:center top; }
+    .modal-body {
+      padding:48px 40px 60px; display:flex; flex-direction:column;
+      background:var(--offwhite); position:relative;
+    }
+    .modal-close {
+      position:absolute; top:20px; right:24px;
+      background:transparent; border:none; cursor:none;
+      font-size:18px; color:var(--gray); opacity:.4; transition:opacity .3s; line-height:1;
+    }
+    .modal-close:hover { opacity:1; }
+    .modal-eyebrow { font-size:9px; font-weight:400; letter-spacing:.22em; text-transform:uppercase; color:var(--rose); margin-bottom:14px; }
+    .modal-name {
+      font-family:'Barlow Condensed',sans-serif; font-weight:900;
+      font-size:clamp(34px,4vw,50px); letter-spacing:-.02em;
+      text-transform:uppercase; color:var(--gray); line-height:.9; margin-bottom:16px;
+    }
+    .modal-price {
+      font-family:'Barlow Condensed',sans-serif; font-weight:700;
+      font-size:26px; color:var(--gray);
+      padding-bottom:24px; border-bottom:1px solid var(--border-l); margin-bottom:0;
+    }
+    .modal-section-label {
+      font-size:9px; font-weight:400; letter-spacing:.18em; text-transform:uppercase;
+      color:var(--muted); margin:22px 0 10px;
+    }
+    .modal-colors { display:flex; gap:6px; flex-wrap:wrap; }
+    .modal-color {
+      font-size:11px; font-weight:400; letter-spacing:.06em;
+      padding:7px 13px; border:1px solid var(--border-l); color:var(--muted); cursor:none;
+      transition:border-color .25s, color .25s;
+    }
+    .modal-color.active, .modal-color:hover { border-color:var(--gray); color:var(--gray); }
+    .modal-sizes { display:flex; gap:5px; flex-wrap:wrap; }
+    .modal-size {
+      width:42px; height:42px; display:flex; align-items:center; justify-content:center;
+      font-size:11px; font-weight:400; letter-spacing:.04em;
+      border:1px solid var(--border-l); color:var(--muted); cursor:none;
+      transition:border-color .25s, color .25s, background .25s;
+    }
+    .modal-size.active, .modal-size:hover { border-color:var(--gray); color:var(--gray); background:rgba(26,26,26,.06); }
+    .modal-desc {
+      font-size:13px; font-weight:300; color:var(--muted); line-height:1.75;
+      margin-top:24px; padding-top:22px; border-top:1px solid var(--border-l);
+    }
+    .modal-cta {
+      margin-top:28px; background:var(--gray); color:var(--white); border:none;
+      padding:17px 28px; font-family:'Inter',sans-serif; font-size:11px; font-weight:400;
+      letter-spacing:.14em; text-transform:uppercase; cursor:none;
+      text-align:left; transition:background .3s; width:100%;
+    }
+    .modal-cta:hover { background:var(--black); }
+
+    /* ─── MANIFESTO ───────────────────────────── */
+    .manifesto {
+      background:rgba(13,13,13,.78);
+      display:grid; grid-template-columns:1fr 1fr;
+      min-height:82vh; overflow:hidden;
+      border-top:1px solid var(--border-d); border-bottom:1px solid var(--border-d);
+    }
+    .mf-left {
+      display:flex; flex-direction:column; justify-content:center;
+      padding:100px 60px 100px 56px;
+    }
+    .mf-label {
+      font-size:10px; font-weight:400;
+      letter-spacing:.22em; text-transform:uppercase;
+      color:var(--rose); margin-bottom:52px;
+    }
+    .mf-text {
+      font-family:'Barlow Condensed',sans-serif;
+      font-weight:900; letter-spacing:-.02em; text-transform:uppercase; color:var(--white);
+      font-size:clamp(38px,5vw,64px); line-height:1; margin-bottom:36px;
+    }
+    .mf-body { font-size:15px; font-weight:300; color:rgba(255,255,255,.32); line-height:1.85; }
+    .mf-right {
+      display:flex; align-items:center; justify-content:center;
+      padding:60px 48px; border-left:1px solid rgba(255,255,255,.05); position:relative;
+    }
+    .mf-num {
+      font-family:'Barlow Condensed',sans-serif; font-weight:900;
+      letter-spacing:-.06em; font-size:clamp(180px,27vw,370px);
+      color:rgba(255,255,255,.035); line-height:.85; user-select:none; pointer-events:none;
+    }
+    .mf-sub {
+      position:absolute; bottom:56px; right:48px;
+      font-size:10px; font-weight:400;
+      letter-spacing:.16em; text-transform:uppercase; color:var(--rose); opacity:.6;
+    }
+
+    /* ─── EDITORIAL ───────────────────────────── */
+    .editorial {
+      background:var(--offwhite);
+      display:grid; grid-template-columns:1fr 1fr;
+      min-height:58vh; border-top:1px solid var(--border-l);
+    }
+    .ed-left {
+      display:flex; flex-direction:column; justify-content:space-between;
+      padding:64px 56px; border-right:1px solid var(--border-l);
+    }
+    .ed-quote {
+      font-family:'Barlow Condensed',sans-serif;
+      font-style:italic; font-weight:300;
+      font-size:clamp(26px,3.5vw,46px); line-height:1.22; color:var(--gray); letter-spacing:-.01em;
+    }
+    .ed-right { display:grid; grid-template-rows:1fr 1fr 1.8fr; gap:1px; }
+    .ed-photo { position:relative; overflow:hidden; background:var(--black); }
+    .ed-photo img {
+      width:100%; height:100%; object-fit:cover; object-position:center top;
+      opacity:0.88;
+      transition: opacity .6s, transform .7s cubic-bezier(.16,1,.3,1);
+    }
+    .ed-photo:hover img { opacity:0.82; transform:scale(1.04); }
+    .ed-photo-label {
+      position:absolute; bottom:22px; left:22px;
+      font-size:9px; font-weight:400; letter-spacing:.20em; text-transform:uppercase;
+      color:rgba(255,255,255,0.28);
+    }
+    .ed-stat { background:var(--black); display:flex; flex-direction:column; justify-content:flex-end; padding:36px 48px; }
+    .st-num { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:62px; letter-spacing:-.03em; color:var(--white); line-height:1; }
+    .st-lbl { font-size:10px; font-weight:300; letter-spacing:.13em; text-transform:uppercase; color:rgba(255,255,255,.22); margin-top:5px; }
+
+    /* ─── NEWSLETTER ──────────────────────────── */
+    .newsletter {
+      background:rgba(13,13,13,.86);
+      padding:96px 56px;
+      display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;
+      border-top:1px solid var(--border-d);
+    }
+    .nl-title {
+      font-family:'Barlow Condensed',sans-serif; font-weight:900;
+      letter-spacing:-.02em; text-transform:uppercase; color:var(--white);
+      font-size:clamp(50px,7vw,88px); line-height:.88; margin-bottom:18px;
+    }
+    .nl-sub { font-size:14px; font-weight:300; color:rgba(255,255,255,.28); line-height:1.65; }
+    .nl-form { display:flex; flex-direction:column; gap:10px; }
+    .nl-input {
+      font-family:'Inter',sans-serif; font-weight:300; font-size:14px;
+      padding:17px 20px; background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.09); color:var(--white); outline:none;
+      transition:border-color .3s; cursor:none;
+    }
+    .nl-input::placeholder { color:rgba(255,255,255,.18); }
+    .nl-input:focus { border-color:rgba(255,255,255,.28); }
+    .nl-btn {
+      font-size:11px; font-weight:400; letter-spacing:.14em; text-transform:uppercase;
+      background:var(--rose); color:var(--white); border:none; padding:17px 28px;
+      cursor:none; text-align:left; transition:background .3s;
+    }
+    .nl-btn:hover { background:#A85868; }
+    .nl-note { font-size:10px; font-weight:300; color:rgba(255,255,255,.13); line-height:1.5; }
+
+    /* ─── FOOTER ──────────────────────────────── */
+    .site-footer { background:rgba(13,13,13,.96); border-top:1px solid var(--border-d); }
+    .ft-main { display:grid; grid-template-columns:2fr 1fr 1fr; gap:48px; padding:60px 56px 44px; }
+    .ft-word {
+      font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:68px;
+      letter-spacing:-.03em; color:rgba(255,255,255,.05); line-height:1; margin-bottom:18px; user-select:none;
+    }
+    .ft-tag { font-size:13px; font-weight:300; font-style:italic; color:rgba(255,255,255,.2); }
+    .ft-col-t { font-size:10px; font-weight:400; letter-spacing:.20em; text-transform:uppercase; color:rgba(255,255,255,.13); margin-bottom:22px; }
+    .ft-links { display:flex; flex-direction:column; gap:13px; }
+    .ft-link { font-size:13px; font-weight:300; color:rgba(255,255,255,.25); text-decoration:none; transition:color .3s; }
+    .ft-link:hover { color:rgba(255,255,255,.65); }
+    .ft-bottom { padding:18px 56px; border-top:1px solid rgba(255,255,255,.05); display:flex; justify-content:space-between; align-items:center; }
+    .ft-copy { font-size:10px; font-weight:400; letter-spacing:.10em; color:rgba(255,255,255,.10); }
+    .ft-dot { width:6px; height:6px; background:var(--rose); border-radius:50%; }
+
+    /* ─── REVEAL ──────────────────────────────── */
+    .rev { opacity:0; transform:translateY(38px); transition:opacity .85s cubic-bezier(.16,1,.3,1), transform .85s cubic-bezier(.16,1,.3,1); }
+    .rev.in { opacity:1; transform:translateY(0); }
+    .d1 { transition-delay:.05s; } .d2 { transition-delay:.12s; } .d3 { transition-delay:.20s; }
+
+    @keyframes tickerFwd { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ─── SCANLINES ───────────────────────────── */
+    #scanlines {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      z-index:2; pointer-events:none; overflow:hidden;
+    }
+    #scanlines::before {
+      content:''; position:absolute; inset:0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 2px,
+        rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 3px
+      );
+    }
+    #scanlines::after {
+      content:''; position:absolute; left:0; right:0; height:160px;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(255,255,255,0.022) 50%,
+        transparent 100%
+      );
+      animation: scanMove 9s linear infinite;
+    }
+    @keyframes scanMove {
+      from { top:-160px; }
+      to   { top:100vh;  }
+    }
+
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+  <div id="scanlines"></div>
+  <div class="cur-dot"  id="curDot"></div>
+  <div class="cur-ring" id="curRing"></div>
+
+  <nav class="site-nav" id="siteNav">
+    <a href="#" class="nav-logo">VRTX</a>
+    <div class="nav-links">
+      <a href="#colecao"   class="nav-link">Coleção</a>
+      <a href="#manifesto" class="nav-link">Manifesto</a>
+      <a href="#contato"   class="nav-link">Contato</a>
+      <span class="nav-cart">Carrinho [0]</span>
+    </div>
+  </nav>
+
+  <div id="smooth-wrap">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-vr"></div>
+
+      <!-- Stacked brand (JS populates echoes) -->
+      <div class="hero-brand" id="heroBrand">
+        <div class="hb-text hb-main" id="hbMain">VRTX</div>
+        <!-- 20 echo copies — JS positions + styles them -->
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+        <div class="hb-text hb-echo">VRTX</div>
+      </div>
+
+      <!-- Bottom info -->
+      <div class="hero-foot">
+        <div class="hero-left-foot">
+          <p class="hero-season">SS 26 / Nova Coleção</p>
+          <p class="hero-sub">Streetwear que não precisa se explicar.</p>
+        </div>
+        <div class="hero-right-foot">
+          <div class="hero-index" id="heroIndex">
+            Oversized Tee<br>Cargo Pant<br>Coach Jacket<br>Long Sleeve<br><br>4 peças / SS 26
+          </div>
+          <a href="#colecao" class="hero-cta">Ver a coleção <span class="hero-cta-arr">→</span></a>
+        </div>
+      </div>
+      <div class="hero-scroll">Scroll</div>
+    </section>
+
+    <!-- TICKER 1 -->
+    <div class="ticker">
+      <div class="ticker-track">
+        <span class="ticker-item">Oversized Tee <span class="tdot">*</span></span>
+        <span class="ticker-item">Cargo Pant <span class="tdot">*</span></span>
+        <span class="ticker-item">Coach Jacket <span class="tdot">*</span></span>
+        <span class="ticker-item">Long Sleeve <span class="tdot">*</span></span>
+        <span class="ticker-item">SS 26 <span class="tdot">*</span></span>
+        <span class="ticker-item">Só o Essencial <span class="tdot">*</span></span>
+        <span class="ticker-item">Oversized Tee <span class="tdot">*</span></span>
+        <span class="ticker-item">Cargo Pant <span class="tdot">*</span></span>
+        <span class="ticker-item">Coach Jacket <span class="tdot">*</span></span>
+        <span class="ticker-item">Long Sleeve <span class="tdot">*</span></span>
+        <span class="ticker-item">SS 26 <span class="tdot">*</span></span>
+        <span class="ticker-item">Só o Essencial <span class="tdot">*</span></span>
+      </div>
+    </div>
+
+    <!-- COLEÇÃO -->
+    <section class="colecao" id="colecao">
+      <div class="colecao-head">
+        <div>
+          <p class="section-eyebrow rev">Coleção SS 26</p>
+          <h2 class="section-title-lg rev d1">PEÇAS<br>01 — 04</h2>
+        </div>
+        <p class="colecao-body rev d2">Design sem folga. Cada peça tem exatamente o que precisa — e nada além disso.</p>
+      </div>
+      <div class="prod-grid">
+        <div class="pc rev"
+          data-name="Oversized Tee" data-price="R$ 380" data-tag="SS 26"
+          data-color="Branco / Preto" data-sizes="XS,S,M,L,XL"
+          data-desc="Fit amplo, gola careca. Algodão 100% penteado 190g. Caimento estruturado sem esforço."
+          data-img="../../../../images/vrtx/Site/bailey-alexander-JEpwot2mwko-unsplash.jpg">
+          <div class="pci"><img class="pc-img" src="../../../../images/vrtx/Site/bailey-alexander-JEpwot2mwko-unsplash.jpg" alt=""><div class="pc-num">01</div><div class="pc-ov"></div><div class="pc-info"><div class="pc-tag">SS 26</div><div class="pc-name">Oversized Tee</div><div class="pc-row"><span class="pc-color">Branco / Preto</span><span class="pc-price">R$ 380</span></div></div></div></div>
+        <div class="pc rev d1"
+          data-name="Cargo Pant" data-price="R$ 890" data-tag="Bestseller"
+          data-color="Preto Grafite / Creme" data-sizes="34,36,38,40,42"
+          data-desc="Corte reto, seis bolsos. Ripstop 280g. A calça que não precisa de explicação."
+          data-img="../../../../images/vrtx/Site/camilla-carvalho-e0AniFID5OM-unsplash.jpg">
+          <div class="pci"><img class="pc-img" src="../../../../images/vrtx/Site/camilla-carvalho-e0AniFID5OM-unsplash.jpg" alt="" style="object-position:center center;"><div class="pc-num">02</div><div class="pc-ov"></div><div class="pc-info"><div class="pc-tag">Bestseller</div><div class="pc-name">Cargo Pant</div><div class="pc-row"><span class="pc-color">Preto Grafite</span><span class="pc-price">R$ 890</span></div></div></div></div>
+        <div class="pc rev d2"
+          data-name="Coach Jacket" data-price="R$ 1.290" data-tag="Limited"
+          data-color="Off-White / Preto" data-sizes="XS,S,M,L,XL"
+          data-desc="Shell nylon, forro interno, bordado VRTX no peito. 48 unidades. Sem reposição."
+          data-img="../../../../images/vrtx/Site/mark-adriane-bO3S03I2Aw8-unsplash.jpg">
+          <div class="pci"><img class="pc-img" src="../../../../images/vrtx/Site/mark-adriane-bO3S03I2Aw8-unsplash.jpg" alt=""><div class="pc-num">03</div><div class="pc-ov"></div><div class="pc-info"><div class="pc-tag">Limited</div><div class="pc-name">Coach Jacket</div><div class="pc-row"><span class="pc-color">Off-White</span><span class="pc-price">R$ 1.290</span></div></div></div></div>
+        <div class="pc rev d3"
+          data-name="Long Sleeve" data-price="R$ 420" data-tag="Essencial"
+          data-color="Preto / Grafite" data-sizes="XS,S,M,L,XL"
+          data-desc="Manga longa oversized. Algodão 240g. Ombro caído, punho canelado. Zero logo."
+          data-img="../../../../images/vrtx/Site/ben-frost-2kwUnQ2H2Is-unsplash.jpg">
+          <div class="pci"><img class="pc-img" src="../../../../images/vrtx/Site/ben-frost-2kwUnQ2H2Is-unsplash.jpg" alt="" style="object-position:center center;"><div class="pc-num">04</div><div class="pc-ov"></div><div class="pc-info"><div class="pc-tag">Essencial</div><div class="pc-name">Long Sleeve</div><div class="pc-row"><span class="pc-color">Preto</span><span class="pc-price">R$ 420</span></div></div></div></div>
+      </div>
+      <div class="colecao-foot rev"><a href="#" class="arrow-link">Ver coleção completa <span class="arr">→</span></a></div>
+    </section>
+
+    <!-- TICKER 2 -->
+    <div class="ticker2">
+      <div class="ticker2-track">
+        <span class="ticker2-item">Não fabricamos tendências</span><span class="ticker2-item">&nbsp;/&nbsp;</span>
+        <span class="ticker2-item">Fabricamos peças que resistem a elas</span><span class="ticker2-item">&nbsp;/&nbsp;</span>
+        <span class="ticker2-item">Cada decisão foi tomada uma vez</span><span class="ticker2-item">&nbsp;/&nbsp;</span>
+        <span class="ticker2-item">E não será refeita</span><span class="ticker2-item">&nbsp;/&nbsp;</span>
+        <span class="ticker2-item">Não fabricamos tendências</span><span class="ticker2-item">&nbsp;/&nbsp;</span>
+        <span class="ticker2-item">Fabricamos peças que resistem a elas</span><span class="ticker2-item">&nbsp;/&nbsp;</span>
+        <span class="ticker2-item">Cada decisão foi tomada uma vez</span><span class="ticker2-item">&nbsp;/&nbsp;</span>
+        <span class="ticker2-item">E não será refeita</span><span class="ticker2-item">&nbsp;/&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- LOOKBOOK -->
+    <section class="lookbook">
+      <div class="lb-head">
+        <div>
+          <p class="section-eyebrow" style="color:var(--rose);margin-bottom:8px;">Lookbook SS 26</p>
+          <h3 class="lb-title">A COLEÇÃO.<br>NO MUNDO REAL.</h3>
+        </div>
+        <div class="lb-nav">
+          <button class="lb-btn" id="lbPrev">←</button>
+          <button class="lb-btn" id="lbNext">→</button>
+        </div>
+      </div>
+      <div class="lb-wrap" id="lbWrap">
+        <div class="lb-track" id="lbTrack">
+          <div class="lb-item"
+            data-name="Oversized Tee" data-price="R$ 380" data-tag="SS 26"
+            data-color="Branco / Preto" data-sizes="XS,S,M,L,XL"
+            data-desc="Fit amplo, gola careca. Algodão 100% penteado 190g. Caimento estruturado sem esforço."
+            data-img="../../../../images/vrtx/Site/bailey-alexander-JEpwot2mwko-unsplash.jpg">
+            <img src="../../../../images/vrtx/Site/jc-gellidon-4TQJPykwpR0-unsplash.jpg" alt="">
+            <div class="lb-info"><div class="lb-name">Oversized Tee</div><div class="lb-price">R$ 380</div></div>
+          </div>
+          <div class="lb-item"
+            data-name="Coach Jacket" data-price="R$ 1.290" data-tag="Limited"
+            data-color="Off-White / Preto" data-sizes="XS,S,M,L,XL"
+            data-desc="Shell nylon, forro interno, bordado VRTX no peito. 48 unidades. Sem reposição."
+            data-img="../../../../images/vrtx/Site/mark-adriane-bO3S03I2Aw8-unsplash.jpg">
+            <img src="../../../../images/vrtx/Site/jc-gellidon-ktME4-TLi1Q-unsplash.jpg" alt="">
+            <div class="lb-info"><div class="lb-name">Coach Jacket</div><div class="lb-price">R$ 1.290</div></div>
+          </div>
+          <div class="lb-item"
+            data-name="Long Sleeve" data-price="R$ 420" data-tag="Essencial"
+            data-color="Preto / Grafite" data-sizes="XS,S,M,L,XL"
+            data-desc="Manga longa oversized. Algodão 240g. Ombro caído, punho canelado. Zero logo."
+            data-img="../../../../images/vrtx/Site/ben-frost-2kwUnQ2H2Is-unsplash.jpg">
+            <img src="../../../../images/vrtx/Site/sinitta-leunen-Pl_sojwDTok-unsplash.jpg" alt="">
+            <div class="lb-info"><div class="lb-name">Long Sleeve</div><div class="lb-price">R$ 420</div></div>
+          </div>
+          <div class="lb-item"
+            data-name="Oversized Tee" data-price="R$ 380" data-tag="SS 26"
+            data-color="Branco / Preto" data-sizes="XS,S,M,L,XL"
+            data-desc="Fit amplo, gola careca. Algodão 100% penteado 190g. Caimento estruturado sem esforço."
+            data-img="../../../../images/vrtx/Site/bailey-alexander-JEpwot2mwko-unsplash.jpg">
+            <img src="../../../../images/vrtx/Site/abe-camacho-8ERyaXJOBz0-unsplash.jpg" alt="">
+            <div class="lb-info"><div class="lb-name">Oversized Tee</div><div class="lb-price">R$ 380</div></div>
+          </div>
+          <div class="lb-item"
+            data-name="Cargo Pant" data-price="R$ 890" data-tag="Bestseller"
+            data-color="Preto Grafite / Creme" data-sizes="34,36,38,40,42"
+            data-desc="Corte reto, seis bolsos. Ripstop 280g. A calça que não precisa de explicação."
+            data-img="../../../../images/vrtx/Site/camilla-carvalho-e0AniFID5OM-unsplash.jpg">
+            <img src="../../../../images/vrtx/Site/bailey-alexander-x3x6yWSBCjU-unsplash.jpg" alt="">
+            <div class="lb-info"><div class="lb-name">Cargo Pant</div><div class="lb-price">R$ 890</div></div>
+          </div>
+          <div class="lb-item"
+            data-name="Long Sleeve" data-price="R$ 420" data-tag="Essencial"
+            data-color="Preto / Grafite" data-sizes="XS,S,M,L,XL"
+            data-desc="Manga longa oversized. Algodão 240g. Ombro caído, punho canelado. Zero logo."
+            data-img="../../../../images/vrtx/Site/ben-frost-2kwUnQ2H2Is-unsplash.jpg">
+            <img src="../../../../images/vrtx/Site/ben-frost-2kwUnQ2H2Is-unsplash.jpg" alt="" style="object-position:center center;">
+            <div class="lb-info"><div class="lb-name">Long Sleeve</div><div class="lb-price">R$ 420</div></div>
+          </div>
+          <div class="lb-item"
+            data-name="Coach Jacket" data-price="R$ 1.290" data-tag="Limited"
+            data-color="Off-White / Preto" data-sizes="XS,S,M,L,XL"
+            data-desc="Shell nylon, forro interno, bordado VRTX no peito. 48 unidades. Sem reposição."
+            data-img="../../../../images/vrtx/Site/mark-adriane-bO3S03I2Aw8-unsplash.jpg">
+            <img src="../../../../images/vrtx/Site/mark-adriane-bO3S03I2Aw8-unsplash.jpg" alt="">
+            <div class="lb-info"><div class="lb-name">Coach Jacket</div><div class="lb-price">R$ 1.290</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto" id="manifesto">
+      <div class="mf-left">
+        <p class="mf-label rev">01 / Propósito</p>
+        <p class="mf-text rev d1">Não fabricamos<br>tendências.<br>Fabricamos<br>peças que<br>resistem a elas.</p>
+        <p class="mf-body rev d2">Cada decisão de design foi tomada uma vez.<br>E não será refeita.</p>
+      </div>
+      <div class="mf-right">
+        <div class="mf-num" id="mfNum">01</div>
+        <span class="mf-sub">VRTX © SS 26</span>
+      </div>
+    </section>
+
+    <!-- EDITORIAL -->
+    <section class="editorial">
+      <div class="ed-left">
+        <span class="section-eyebrow rev">Editorial</span>
+        <blockquote class="ed-quote rev d1">"Você não compra<br>o que a VRTX faz.<br>Você reconhece."</blockquote>
+        <a href="#colecao" class="arrow-link rev d2">Explorar a coleção <span class="arr">→</span></a>
+      </div>
+      <div class="ed-right">
+        <div class="ed-stat rev"><div class="st-num">04</div><div class="st-lbl">Peças nesta coleção</div></div>
+        <div class="ed-stat rev d1" style="background:#141414;"><div class="st-num">SS 26</div><div class="st-lbl">Temporada atual</div></div>
+        <div class="ed-photo rev d2">
+          <img src="../../../../images/vrtx/Site/oladimeji-odunsi-aNj8Hvbrss8-unsplash.jpg" alt="">
+          <span class="ed-photo-label">SS 26 / Editorial</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="newsletter" id="contato">
+      <div>
+        <h2 class="nl-title rev">ACESSO.</h2>
+        <p class="nl-sub rev d1">Lançamentos. Drops.<br>Sem mais nada.</p>
+      </div>
+      <div>
+        <form class="nl-form rev d2" onsubmit="return false;">
+          <input class="nl-input" type="email" placeholder="seu@email.com">
+          <button class="nl-btn">Entrar →</button>
+          <p class="nl-note">Sem spam. Só o que importa.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="ft-main">
+        <div>
+          <div class="ft-word" id="ftWord">VRTX</div>
+          <p class="ft-tag">Só o essencial. Completamente.</p>
+        </div>
+        <div>
+          <p class="ft-col-t">Navegação</p>
+          <div class="ft-links">
+            <a href="#colecao"   class="ft-link">Coleção</a>
+            <a href="#manifesto" class="ft-link">Manifesto</a>
+            <a href="#"          class="ft-link">Lookbook</a>
+            <a href="#contato"   class="ft-link">Contato</a>
+          </div>
+        </div>
+        <div>
+          <p class="ft-col-t">Social</p>
+          <div class="ft-links">
+            <a href="#" class="ft-link">Instagram</a>
+            <a href="#" class="ft-link">Newsletter</a>
+          </div>
+        </div>
+      </div>
+      <div class="ft-bottom">
+        <span class="ft-copy">VRTX© 2026 — Todos os direitos reservados</span>
+        <div class="ft-dot"></div>
+      </div>
+    </footer>
+
+  </div><!-- /smooth-wrap -->
+  <div id="scroll-proxy"></div>
+
+  <!-- MODAL BACKDROP -->
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+
+  <!-- PRODUCT MODAL -->
+  <div class="modal" id="productModal" role="dialog">
+    <div class="modal-photo"><img id="modalImg" src="" alt=""></div>
+    <div class="modal-body">
+      <button class="modal-close" id="modalClose">✕</button>
+      <p class="modal-eyebrow" id="modalTag"></p>
+      <h2 class="modal-name" id="modalName"></h2>
+      <p class="modal-price" id="modalPrice"></p>
+      <p class="modal-section-label">Cor</p>
+      <div class="modal-colors" id="modalColors"></div>
+      <p class="modal-section-label">Tamanho</p>
+      <div class="modal-sizes" id="modalSizes"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <button class="modal-cta">Adicionar ao carrinho →</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+  (function () {
+    /* ── Utils ────────────────────────────────── */
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function noise(t, s) {
+      return Math.sin(t*.6+s)*.5 + Math.sin(t*1.27+s*1.9)*.3 + Math.sin(t*2.13+s*.7)*.2;
+    }
+    function lerpRGB(r1,g1,b1, r2,g2,b2, t) {
+      return [Math.round(r1+(r2-r1)*t), Math.round(g1+(g2-g1)*t), Math.round(b1+(b2-b1)*t)];
+    }
+
+    /* ── THREE.JS ─────────────────────────────── */
+    const bgCanvas = document.getElementById('bg-canvas');
+    const FOV      = 52;
+    const scene    = new THREE.Scene();
+    const camera   = new THREE.PerspectiveCamera(FOV, innerWidth/innerHeight, 0.1, 120);
+    camera.position.set(0, 0, 8);
+    const renderer = new THREE.WebGLRenderer({ canvas:bgCanvas, antialias:true, alpha:false });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setClearColor(0x0D0D0D, 1);
+    renderer.autoClear = false;
+
+    const fadeScene = new THREE.Scene();
+    const fadeCam   = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+    fadeScene.add(new THREE.Mesh(
+      new THREE.PlaneGeometry(2,2),
+      new THREE.MeshBasicMaterial({ color:0x0D0D0D, transparent:true, opacity:0.055, depthTest:false, depthWrite:false })
+    ));
+
+    const logoSprites = [];
+    function buildLogoSprites() {
+      logoSprites.forEach(s => scene.remove(s));
+      logoSprites.length = 0;
+      [
+        {t:'VRTX',  fs:130, op:0.042}, {t:'VRTX',  fs:80, op:0.030},
+        {t:'VRTX',  fs:55,  op:0.028}, {t:'SS 26', fs:100, op:0.030},
+        {t:'TUDO.', fs:85,  op:0.028}, {t:'NADA.', fs:85,  op:0.028},
+      ].forEach(item => {
+        const c = document.createElement('canvas');
+        c.width = 1; c.height = 1;
+        const cx = c.getContext('2d');
+        cx.font = `900 ${item.fs}px 'Barlow Condensed', sans-serif`;
+        c.width  = Math.ceil(cx.measureText(item.t).width) + 20;
+        c.height = Math.ceil(item.fs * 1.2);
+        cx.font = `900 ${item.fs}px 'Barlow Condensed', sans-serif`;
+        cx.fillStyle = `rgba(245,245,240,${item.op})`;
+        cx.textBaseline = 'top';
+        cx.fillText(item.t, 10, 0);
+        const spr = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false })
+        );
+        spr.scale.set((c.width/c.height)*2.4, 2.4, 1);
+        spr.position.set((Math.random()-.5)*16, (Math.random()-.5)*9, (Math.random()-.5)*4-1);
+        spr.userData = {
+          ox:spr.position.x, oy:spr.position.y,
+          sx:0.07+Math.random()*.11, sy:0.05+Math.random()*.09,
+          px:Math.random()*Math.PI*2, py:Math.random()*Math.PI*2,
+        };
+        scene.add(spr); logoSprites.push(spr);
+      });
+    }
+    document.fonts.ready.then(buildLogoSprites);
+
+    const N_P   = 580;
+    const posArr = new Float32Array(N_P * 3);
+    const velArr = new Float32Array(N_P * 3);
+    const orgArr = new Float32Array(N_P * 3);
+    const colArr = new Float32Array(N_P * 3);
+    for (let i = 0; i < N_P; i++) {
+      const x = (Math.random()-.5)*18, y = (Math.random()-.5)*10, z = (Math.random()-.5)*5;
+      posArr[i*3]=orgArr[i*3]=x; posArr[i*3+1]=orgArr[i*3+1]=y; posArr[i*3+2]=orgArr[i*3+2]=z;
+      if (Math.random() < 0.07) { colArr[i*3]=.753; colArr[i*3+1]=.408; colArr[i*3+2]=.471; }
+      else                       { colArr[i*3]=.961; colArr[i*3+1]=.961; colArr[i*3+2]=.941; }
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(posArr,3));
+    pGeo.setAttribute('color',    new THREE.BufferAttribute(colArr,3));
+    const pMat = new THREE.PointsMaterial({ size:.04, transparent:true, opacity:.70, vertexColors:true, sizeAttenuation:true, depthWrite:false });
+    scene.add(new THREE.Points(pGeo, pMat));
+
+    window.addEventListener('resize',()=>{
+      camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth,innerHeight);
+    });
+
+    /* ── SMOOTH SCROLL ────────────────────────── */
+    const wrap  = document.getElementById('smooth-wrap');
+    const proxy = document.getElementById('scroll-proxy');
+    let scrollY = 0, targetY = 0;
+    function syncProxy() { proxy.style.height = wrap.scrollHeight+'px'; }
+    syncProxy();
+    new ResizeObserver(syncProxy).observe(wrap);
+    window.addEventListener('scroll', ()=>{ targetY=window.scrollY; }, {passive:true});
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click',e=>{
+        const id=a.getAttribute('href'); if(id==='#') return;
+        e.preventDefault();
+        const el=document.querySelector(id);
+        if(el) window.scrollTo({top:el.offsetTop, behavior:'smooth'});
+      });
+    });
+
+    /* ── STACKED BRAND TEXT ───────────────────── */
+    const hbMain  = document.getElementById('hbMain');
+    const echoes  = Array.from(document.querySelectorAll('.hb-echo'));
+    const N_ECH   = echoes.length;
+    let MAX_X = innerWidth / 4;
+    let MAX_Y = innerHeight / 4;
+    window.addEventListener('resize', ()=>{ MAX_X = innerWidth / 4; MAX_Y = innerHeight / 4; });
+    const C_WHITE = [255,255,255];
+    const C_ROSE  = [192,104,120];
+    const echoData = Array.from({length:N_ECH}, ()=>({x:0, y:0, vx:0, vy:0}));
+    let logoX = 0, logoY = 0;
+    const echoLFO  = Array.from({length:N_ECH}, ()=>({
+      px: Math.random() * Math.PI * 2, py: Math.random() * Math.PI * 2,
+      fx: 0.7 + Math.random() * 1.4,  fy: 0.5 + Math.random() * 1.1,
+    }));
+
+    /* ── CURSOR ───────────────────────────────── */
+    const curDot  = document.getElementById('curDot');
+    const curRing = document.getElementById('curRing');
+    let cx=0, cy=0, rx=0, ry=0, mouseX=0, mouseY=0;
+    document.addEventListener('mousemove',e=>{ mouseX=e.clientX; mouseY=e.clientY; },{passive:true});
+    const lightSecs = document.querySelectorAll('.colecao,.ticker2,.editorial');
+    let isLight = false;
+    function checkLight() {
+      isLight = false;
+      for(const s of lightSecs){
+        const r=s.getBoundingClientRect();
+        if(mouseY>=r.top&&mouseY<=r.bottom){isLight=true;break;}
+      }
+      curDot.className  = 'cur-dot'  + (isLight?' light':'');
+      curRing.className = 'cur-ring' + (isLight?' light':'');
+    }
+    document.querySelectorAll('a,button,.pc').forEach(el=>{
+      el.addEventListener('mouseenter',()=>curRing.classList.add('hover'));
+      el.addEventListener('mouseleave',()=>curRing.classList.remove('hover'));
+    });
+
+    /* ── ORGANIC MOTION ───────────────────────── */
+    const mfNum  = document.getElementById('mfNum');
+    const ftWord = document.getElementById('ftWord');
+    const heroIndex = document.getElementById('heroIndex');
+
+    /* ── REVEAL ───────────────────────────────── */
+    const revObs = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target);} });
+    },{threshold:.10});
+    document.querySelectorAll('.rev').forEach(el=>revObs.observe(el));
+
+    /* ── NAV ──────────────────────────────────── */
+    const nav = document.getElementById('siteNav');
+
+    /* ── MAIN LOOP ────────────────────────────── */
+    let elapsed=0, lastTS=0;
+    function mainLoop(ts) {
+      const dt = Math.min((ts-lastTS)/1000, 0.05);
+      lastTS=ts; elapsed+=dt;
+
+      scrollY = lerp(scrollY, targetY, 0.075);
+      wrap.style.transform = `translateY(${-scrollY}px)`;
+
+      const colTop = document.getElementById('colecao').offsetTop;
+      const mfTop  = document.getElementById('manifesto').offsetTop;
+      const mfBot  = mfTop + document.getElementById('manifesto').offsetHeight;
+      const nlTop  = document.getElementById('contato').offsetTop;
+      const onL    = (scrollY>colTop-80&&scrollY<mfTop-80)||(scrollY>mfBot-80&&scrollY<nlTop-80);
+      nav.classList.toggle('on-light', onL);
+
+      cx=mouseX; cy=mouseY;
+      rx=lerp(rx,cx,0.11); ry=lerp(ry,cy,0.11);
+      curDot.style.transform  = `translate(calc(${cx}px - 50%), calc(${cy}px - 50%))`;
+      curRing.style.transform = `translate(calc(${rx}px - 50%), calc(${ry}px - 50%))`;
+      if(ts%8<1) checkLight();
+
+      const rawMX = (mouseX/innerWidth  - 0.5) * 2;
+      const rawMY = (mouseY/innerHeight - 0.5) * 2;
+
+      logoX = lerp(logoX, rawMX * 22, 0.04);
+      logoY = lerp(logoY, rawMY * 13, 0.04);
+      hbMain.style.transform = `translate(${logoX}px,${logoY}px)`;
+
+      echoes.forEach((el,i)=>{
+        const t   = (i+1)/N_ECH;
+        const stiffness = lerp(0.16, 0.028, t);
+        const damping   = lerp(0.78, 0.62,  t);
+        const tx = rawMX * MAX_X * t;
+        const ty = rawMY * MAX_Y * t;
+        echoData[i].vx += (tx - echoData[i].x) * stiffness;
+        echoData[i].vy += (ty - echoData[i].y) * stiffness;
+        echoData[i].vx *= damping;
+        echoData[i].vy *= damping;
+        echoData[i].x  += echoData[i].vx;
+        echoData[i].y  += echoData[i].vy;
+        const jAmp = t * t * 21;
+        const lfo  = echoLFO[i];
+        const jx   = Math.sin(elapsed * lfo.fx + lfo.px) * jAmp;
+        const jy   = Math.cos(elapsed * lfo.fy + lfo.py) * jAmp * 0.6;
+        el.style.transform = `translate(${echoData[i].x + jx}px,${echoData[i].y + jy}px)`;
+        const op       = lerp(0.72, 0.04, t);
+        const [r,g,b]  = lerpRGB(...C_WHITE,...C_ROSE, t);
+        el.style.webkitTextStrokeColor = `rgba(${r},${g},${b},${op.toFixed(2)})`;
+      });
+
+      if(mfNum) {
+        const fy=noise(elapsed,.7)*10, fr=noise(elapsed,2.1)*.4;
+        mfNum.style.transform=`translateY(${fy}px) rotate(${fr}deg)`;
+      }
+      if(ftWord) ftWord.style.transform=`translateX(${noise(elapsed,4.8)*6}px)`;
+      if(heroIndex) heroIndex.style.transform=`translateX(${noise(elapsed,3.4)*4}px)`;
+
+      const sp = clamp(scrollY/Math.max(1,proxy.offsetHeight-innerHeight),0,1);
+      const halfH = camera.position.z * Math.tan((FOV*Math.PI/180)/2);
+      const halfW = halfH * camera.aspect;
+      const mwx   = ((mouseX/innerWidth )*2-1) * halfW;
+      const mwy   = -((mouseY/innerHeight)*2-1) * halfH;
+
+      for (let i = 0; i < N_P; i++) {
+        const px = posArr[i*3], py = posArr[i*3+1];
+        const dx = mwx-px, dy = mwy-py;
+        const d2 = dx*dx+dy*dy;
+        if (d2 < 8 && d2 > 0.001) {
+          const d = Math.sqrt(d2), f = (2.8-d)/2.8 * 0.0032;
+          velArr[i*3]  += dx/d*f; velArr[i*3+1] += dy/d*f;
+        }
+        velArr[i*3]   += (orgArr[i*3]  -posArr[i*3])   * 0.0009;
+        velArr[i*3+1] += (orgArr[i*3+1]-posArr[i*3+1]) * 0.0009;
+        velArr[i*3]   *= 0.972; velArr[i*3+1] *= 0.972;
+        posArr[i*3]   += velArr[i*3]; posArr[i*3+1] += velArr[i*3+1];
+      }
+      pGeo.attributes.position.needsUpdate = true;
+
+      logoSprites.forEach(s=>{
+        const d=s.userData;
+        s.position.x = d.ox + Math.sin(elapsed*d.sx+d.px)*0.8;
+        s.position.y = d.oy + Math.cos(elapsed*d.sy+d.py)*0.5;
+      });
+
+      camera.position.y = lerp(camera.position.y, -sp*3.5, 0.04);
+      renderer.render(fadeScene, fadeCam);
+      renderer.clearDepth();
+      renderer.render(scene, camera);
+      requestAnimationFrame(mainLoop);
+    }
+    requestAnimationFrame(ts=>{ lastTS=ts; requestAnimationFrame(mainLoop); });
+  })();
+  </script>
+  <script>
+  (function() {
+    /* ── MODAL ──────────────────────────────── */
+    const modal    = document.getElementById('productModal');
+    const backdrop = document.getElementById('modalBackdrop');
+    const modalImg    = document.getElementById('modalImg');
+    const modalTag    = document.getElementById('modalTag');
+    const modalName   = document.getElementById('modalName');
+    const modalPrice  = document.getElementById('modalPrice');
+    const modalColors = document.getElementById('modalColors');
+    const modalSizes  = document.getElementById('modalSizes');
+    const modalDesc   = document.getElementById('modalDesc');
+
+    function openModal(d) {
+      modalImg.src        = d.img;
+      modalTag.textContent  = d.tag;
+      modalName.textContent = d.name;
+      modalPrice.textContent = d.price;
+      modalDesc.textContent = d.desc;
+
+      modalColors.innerHTML = '';
+      d.color.split('/').map(c => c.trim()).forEach((c, i) => {
+        const el = document.createElement('span');
+        el.className = 'modal-color' + (i === 0 ? ' active' : '');
+        el.textContent = c;
+        el.addEventListener('click', () => {
+          modalColors.querySelectorAll('.modal-color').forEach(x => x.classList.remove('active'));
+          el.classList.add('active');
+        });
+        modalColors.appendChild(el);
+      });
+
+      modalSizes.innerHTML = '';
+      d.sizes.split(',').map(s => s.trim()).forEach((s, i) => {
+        const el = document.createElement('span');
+        el.className = 'modal-size' + (i === 0 ? ' active' : '');
+        el.textContent = s;
+        el.addEventListener('click', () => {
+          modalSizes.querySelectorAll('.modal-size').forEach(x => x.classList.remove('active'));
+          el.classList.add('active');
+        });
+        modalSizes.appendChild(el);
+      });
+
+      modal.classList.add('open');
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      backdrop.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    backdrop.addEventListener('click', closeModal);
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    document.querySelectorAll('.pc, .lb-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const d = el.dataset;
+        if (d.name) openModal({ img: d.img, tag: d.tag, name: d.name, price: d.price, color: d.color, sizes: d.sizes, desc: d.desc });
+      });
+    });
+
+    /* ── CAROUSEL ───────────────────────────── */
+    const lbWrap = document.getElementById('lbWrap');
+    let isDrag = false, startX = 0, startScroll = 0;
+
+    lbWrap.addEventListener('mousedown', e => {
+      isDrag = true; startX = e.pageX; startScroll = lbWrap.scrollLeft;
+      lbWrap.classList.add('dragging');
+    });
+    window.addEventListener('mouseup',   () => { isDrag = false; lbWrap.classList.remove('dragging'); });
+    lbWrap.addEventListener('mousemove', e => {
+      if (!isDrag) return;
+      lbWrap.scrollLeft = startScroll - (e.pageX - startX) * 1.4;
+    });
+    // Prevent click-to-open when dragging
+    lbWrap.addEventListener('click', e => {
+      if (Math.abs(lbWrap.scrollLeft - startScroll) > 4) e.stopPropagation();
+    }, true);
+
+    document.getElementById('lbPrev').addEventListener('click', () => lbWrap.scrollBy({ left: -260, behavior: 'smooth' }));
+    document.getElementById('lbNext').addEventListener('click', () => lbWrap.scrollBy({ left:  260, behavior: 'smooth' }));
+  })();
+  </script>
+</body>
+</html>

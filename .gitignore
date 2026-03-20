@@ -1,0 +1,9 @@
+# Images (large files, kept local only)
+images/
+
+# Claude internal
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db

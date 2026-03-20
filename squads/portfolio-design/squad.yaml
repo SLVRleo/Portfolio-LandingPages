@@ -1,0 +1,39 @@
+code: portfolio-design
+name: "Portfolio Design — 5 Marcas Fictícias"
+version: "1.0"
+performance_mode: alta-performance
+description: >
+  Cria marcas fictícias completas — brief de identidade visual, copy, landing page
+  no Paper MCP e post de Instagram — para compor o portfólio de Leonardo Silvério.
+
+company: _opensquad/_memory/company.md
+
+skills:
+  - web_search
+  - web_fetch
+  - paper
+
+pipeline:
+  steps:
+    - 01-checkpoint-brand-selection
+    - 02-beatriz-branding
+    - 03-checkpoint-brief
+    - 04-claudio-copy
+    - 05-checkpoint-copy
+    - 06-lara-layout
+    - 07-igor-instagram
+    - 08-checkpoint-visual
+    - 09-renata-revisao
+    - 10-checkpoint-final
+
+metadata:
+  created: "2026-03-17"
+  author: Leonardo Silvério
+  target_brands: 5
+  visual_style: mix-per-brand
+  output_formats:
+    - landing-page (Paper MCP artboard)
+    - instagram-post (Paper MCP artboard 1080x1080)
+    - brand-brief (markdown)
+    - copy (markdown)
+    - review (markdown)

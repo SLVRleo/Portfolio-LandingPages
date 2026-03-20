@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440">
+  <title>Cais Studio — Feito devagar.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,600&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #F8F5EF;
+      color: #3D3A35;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+      min-width: 1440px;
+    }
+
+    /* ─── HEADER ─── */
+    .site-header {
+      padding: 28px 120px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F8F5EF;
+      border-bottom: 1px solid #EDE9E0;
+    }
+
+    .header-nav {
+      display: flex;
+      gap: 48px;
+      flex: 1;
+    }
+
+    .header-nav-right { justify-content: flex-end; }
+
+    .header-nav a {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 13px;
+      color: #3D3A35;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      text-transform: uppercase;
+      position: relative;
+    }
+
+    .header-nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: #1A1A1A;
+      transition: width 0.35s ease;
+    }
+
+    .header-nav a:hover { color: #1A1A1A; }
+    .header-nav a:hover::after { width: 100%; }
+
+    .logo-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      text-decoration: none;
+    }
+
+    .logo-icon { display: block; }
+
+    .logo-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: 36px;
+      color: #1A1A1A;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      line-height: 1;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 700px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('../../../images/kasia-sikorska-UMtUTbxLmL0-unsplash.jpg');
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.05);
+      transition: transform 8s ease;
+    }
+
+    .hero-bg.loaded { transform: scale(1); }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(26,26,26,0.55) 0%,
+        rgba(26,26,26,0.15) 50%,
+        rgba(26,26,26,0.1) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 120px 80px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .hero-content h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 120px;
+      color: #F8F5EF;
+      letter-spacing: -0.02em;
+      line-height: 0.95;
+      overflow: hidden;
+    }
+
+    .hero-content h1 span {
+      display: block;
+      animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    .hero-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-end;
+      animation: fadeIn 1s 0.5s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-right p {
+      font-size: 16px;
+      color: rgba(248,245,239,0.85);
+      line-height: 1.6;
+      max-width: 360px;
+    }
+
+    /* ─── CTA ─── */
+    .cta {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 13px;
+      color: #1A1A1A;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cta-light {
+      color: rgba(248,245,239,0.9);
+    }
+
+    .cta .arrow, .cta-light .arrow {
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    .cta:hover .arrow, .cta-light:hover .arrow { transform: translateX(5px); }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      height: 1px;
+      background: #BFB49A;
+      margin: 0 120px;
+    }
+
+    /* ─── LABEL ─── */
+    .label {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 11px;
+      color: #BFB49A;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    /* ─── COLEÇÃO ─── */
+    .colecao {
+      padding: 100px 120px;
+      background: #F8F5EF;
+    }
+
+    .colecao h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 52px;
+      color: #1A1A1A;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .colecao > p {
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 520px;
+      margin-bottom: 64px;
+    }
+
+    .produtos-grid {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 64px;
+    }
+
+    .produto {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .produto-img-wrap {
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      position: relative;
+      background: #EDE9E0;
+    }
+
+    .produto-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      display: block;
+    }
+
+    .produto:hover .produto-img-wrap img { transform: scale(1.06); }
+
+    .produto-material {
+      position: absolute;
+      bottom: 12px; left: 12px;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: 12px;
+      color: #3D3A35;
+      background: rgba(248,245,239,0.85);
+      padding: 3px 8px;
+    }
+
+    .produto-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.3s ease;
+    }
+
+    .produto:hover .produto-info { transform: translateY(-3px); }
+
+    .produto-nome {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 14px;
+      color: #1A1A1A;
+    }
+
+    .produto-preco {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 13px;
+      color: #BFB49A;
+    }
+
+    /* ─── PROCESSO ─── */
+    .processo {
+      padding: 100px 120px;
+      background: #1A1A1A;
+      display: flex;
+      gap: 0;
+    }
+
+    .processo-left {
+      flex: 1;
+      padding-right: 60px;
+      border-right: 1px solid #2E2E2E;
+    }
+
+    .processo .label { color: #BFB49A; }
+
+    .processo h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 52px;
+      color: #F8F5EF;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      margin-bottom: 32px;
+    }
+
+    .processo-left > p {
+      font-size: 15px;
+      color: #BFB49A;
+      line-height: 1.7;
+    }
+
+    .processo-right {
+      flex: 1;
+      padding-left: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .material {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 28px 0;
+      border-bottom: 1px solid #2E2E2E;
+      transition: padding-left 0.3s ease;
+      cursor: default;
+    }
+
+    .material:last-child { border-bottom: none; }
+    .material:hover { padding-left: 12px; }
+
+    .material-nome {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 11px;
+      color: #F8F5EF;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+    }
+
+    .material-desc {
+      font-size: 14px;
+      color: #BFB49A;
+      line-height: 1.6;
+    }
+
+    /* ─── ARTESÃ ─── */
+    .artesa {
+      padding: 100px 120px;
+      background: #F8F5EF;
+      display: flex;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .artesa-fotos {
+      flex: 1.4;
+      display: flex;
+      gap: 12px;
+    }
+
+    .artesa-fotos .foto-wrap {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .artesa-fotos img {
+      width: 100%;
+      height: 480px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .artesa-fotos .foto-wrap:hover img { transform: scale(1.04); }
+
+    .artesa-texto {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .artesa-texto h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 48px;
+      color: #1A1A1A;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .artesa-texto p {
+      font-size: 16px;
+      line-height: 1.75;
+      color: #3D3A35;
+      max-width: 440px;
+    }
+
+    /* ─── CARROSSEL ─── */
+    .carrossel-section {
+      padding: 80px 0 100px;
+      background: #F8F5EF;
+      overflow: hidden;
+    }
+
+    .carrossel-header {
+      padding: 0 120px;
+      margin-bottom: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .carrossel-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: 40px;
+      color: #1A1A1A;
+      letter-spacing: -0.01em;
+    }
+
+    .carrossel-nav {
+      display: flex;
+      gap: 12px;
+    }
+
+    .carrossel-btn {
+      width: 44px;
+      height: 44px;
+      border: 1px solid #BFB49A;
+      background: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #1A1A1A;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .carrossel-btn:hover {
+      background: #1A1A1A;
+      color: #F8F5EF;
+      border-color: #1A1A1A;
+    }
+
+    .carrossel-track-wrap {
+      overflow: hidden;
+      padding: 0 120px;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .carrossel-track-wrap.dragging {
+      cursor: grabbing;
+    }
+
+    .carrossel-track-wrap .zone-prev,
+    .carrossel-track-wrap .zone-next {
+      display: none; /* zonas de clique lateral — usamos o wrap inteiro */
+    }
+
+    .carrossel-track {
+      display: flex;
+      gap: 20px;
+      transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .carrossel-track.no-transition {
+      transition: none;
+    }
+
+    .carrossel-slide {
+      flex-shrink: 0;
+      width: calc((100vw - 240px - 80px) / 3);
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .carrossel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .carrossel-track-wrap:not(.dragging) .carrossel-slide:hover img {
+      transform: scale(1.04);
+    }
+
+
+    /* ─── SOBRE ─── */
+    .sobre {
+      padding: 100px 120px;
+      background: #EDE9E0;
+      display: flex;
+      gap: 80px;
+      align-items: flex-start;
+    }
+
+    .sobre-left { flex: 1; }
+
+    .sobre h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 52px;
+      color: #1A1A1A;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .sobre-right {
+      flex: 1;
+      padding-top: 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sobre-right p {
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    /* ─── NEWSLETTER ─── */
+    .newsletter {
+      padding: 100px 120px;
+      background: #1A1A1A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .newsletter h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: 52px;
+      color: #F8F5EF;
+      letter-spacing: -0.01em;
+      margin-bottom: 16px;
+    }
+
+    .newsletter p {
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 400px;
+      margin-bottom: 48px;
+      color: #BFB49A;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid #2E2E2E;
+      width: 480px;
+      align-items: center;
+      transition: border-color 0.3s ease;
+    }
+
+    .newsletter-form:focus-within { border-color: #BFB49A; }
+
+    .newsletter-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 14px;
+      color: #F8F5EF;
+      padding: 12px 0;
+    }
+
+    .newsletter-form input::placeholder { color: #3D3A35; }
+
+    .newsletter-form button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 13px;
+      color: #BFB49A;
+      letter-spacing: 0.04em;
+      padding: 12px 0 12px 24px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.3s ease;
+    }
+
+    .newsletter-form button:hover { color: #F8F5EF; }
+
+    .newsletter-form button .arrow {
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    .newsletter-form button:hover .arrow { transform: translateX(5px); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 48px 120px;
+      background: #111;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #1E1E1E;
+    }
+
+    .footer-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: 16px;
+      color: #BFB49A;
+    }
+
+    .footer-links { display: flex; gap: 40px; }
+
+    .footer-links a {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 13px;
+      color: #BFB49A;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .footer-links a:hover { color: #F8F5EF; }
+
+    .footer-copy {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 12px;
+      color: #3D3A35;
+    }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <nav class="header-nav header-nav-left">
+      <a href="#colecao">Coleção</a>
+      <a href="#processo">Processo</a>
+    </nav>
+
+    <a href="#" class="logo-center">
+      <svg class="logo-icon" width="32" height="14" viewBox="0 0 32 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 2 Q16 13 31 2" stroke="#BFB49A" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+        <line x1="1" y1="2" x2="31" y2="2" stroke="#BFB49A" stroke-width="0.7" opacity="0.45"/>
+      </svg>
+      <span class="logo-name">Cais Studio</span>
+    </a>
+
+    <nav class="header-nav header-nav-right">
+      <a href="#sobre">Sobre</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <!-- HERO — full bleed -->
+  <section class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1><span>Feito devagar.</span></h1>
+      <div class="hero-right">
+        <p>Cerâmica, couro e papel. Cada peça feita uma vez, para ficar.</p>
+        <a href="#colecao" class="cta cta-light">Ver a coleção <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider"></div>
+
+  <!-- COLEÇÃO -->
+  <section class="colecao reveal" id="colecao">
+    <p class="label">Coleção 2026</p>
+    <h2>Vinte peças. Três materiais.</h2>
+    <p>Não existe repetição aqui. Cada objeto passa por uma mão antes de sair do ateliê. Se dois parecem iguais, não são.</p>
+
+    <div class="produtos-grid">
+      <div class="produto">
+        <div class="produto-img-wrap">
+          <img src="../../../images/tom-crew-SITGdvztUdg-unsplash.jpg" alt="Tigela">
+          <span class="produto-material">Cerâmica</span>
+        </div>
+        <div class="produto-info">
+          <span class="produto-nome">Tigela N.° 07</span>
+          <span class="produto-preco">R$ 280</span>
+        </div>
+      </div>
+      <div class="produto">
+        <div class="produto-img-wrap">
+          <img src="../../../images/tom-crew-YA2E3d7a9Wo-unsplash.jpg" alt="Prato">
+          <span class="produto-material">Cerâmica</span>
+        </div>
+        <div class="produto-info">
+          <span class="produto-nome">Prato Raso</span>
+          <span class="produto-preco">R$ 390</span>
+        </div>
+      </div>
+      <div class="produto">
+        <div class="produto-img-wrap">
+          <img src="../../../images/kara-eads-5h25Q3vehSE-unsplash.jpg" alt="Jarro">
+          <span class="produto-material">Cerâmica</span>
+        </div>
+        <div class="produto-info">
+          <span class="produto-nome">Jarro N.° 03</span>
+          <span class="produto-preco">R$ 165</span>
+        </div>
+      </div>
+      <div class="produto">
+        <div class="produto-img-wrap">
+          <img src="../../../images/yana-hurska-2jfT_TA9tyo-unsplash.jpg" alt="Vaso">
+          <span class="produto-material">Cerâmica</span>
+        </div>
+        <div class="produto-info">
+          <span class="produto-nome">Vaso Assimétrico N.° 3</span>
+          <span class="produto-preco">R$ 420</span>
+        </div>
+      </div>
+    </div>
+
+    <a href="#" class="cta">Ver peças disponíveis <span class="arrow">→</span></a>
+  </section>
+
+  <!-- PROCESSO -->
+  <section class="processo reveal" id="processo">
+    <div class="processo-left">
+      <p class="label">Processo</p>
+      <h2>O processo<br>é a peça.</h2>
+      <p>Não existe controle de qualidade aqui. Existe atenção — desde a argila crua até a embalagem. O que parece imperfeito é onde o handmade mora.</p>
+    </div>
+    <div class="processo-right">
+      <div class="material">
+        <span class="material-nome">Cerâmica</span>
+        <span class="material-desc">Modelagem manual · queima a 1200°C · acabamento sem esmalte industrial.</span>
+      </div>
+      <div class="material">
+        <span class="material-nome">Couro</span>
+        <span class="material-desc">Curtimento vegetal · costura à mão · sem cola.</span>
+      </div>
+      <div class="material">
+        <span class="material-nome">Papel</span>
+        <span class="material-desc">Prensagem artesanal · gramatura irregular intencional.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARTESÃ -->
+  <section class="artesa reveal" id="artesa">
+    <div class="artesa-fotos">
+      <div class="foto-wrap">
+        <img src="https://plus.unsplash.com/premium_photo-1674635139841-214e9970b433?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Artesã">
+      </div>
+      <div class="foto-wrap">
+        <img src="https://plus.unsplash.com/premium_photo-1674638478819-e5ca36f4a85a?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Artesã no ateliê">
+      </div>
+      <div class="foto-wrap">
+        <img src="https://plus.unsplash.com/premium_photo-1674638478472-4ef31f335ccb?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Detalhe do processo">
+      </div>
+    </div>
+    <div class="artesa-texto">
+      <p class="label">O ateliê</p>
+      <h2>Mãos que<br>conhecem o barro.</h2>
+      <p>Cada peça começa no torno e termina no forno — sem intermediários, sem processo industrial. A artesã conhece o nome de cada objeto que sai do ateliê.</p>
+      <p>O imperfeito não é um erro. É a prova de que algo foi feito por uma pessoa, uma vez, para durar.</p>
+      <a href="#" class="cta">Conheça o ateliê <span class="arrow">→</span></a>
+    </div>
+  </section>
+
+  <!-- CARROSSEL -->
+  <section class="carrossel-section reveal">
+    <div class="carrossel-header">
+      <h2>Caderno de processo.</h2>
+      <div class="carrossel-nav">
+        <button class="carrossel-btn" id="btnPrev">←</button>
+        <button class="carrossel-btn" id="btnNext">→</button>
+      </div>
+    </div>
+    <div class="carrossel-track-wrap">
+      <div class="carrossel-track" id="carrosselTrack">
+        <div class="carrossel-slide">
+          <img src="../../../images/yana-hurska-zeGT9j4ltRA-unsplash.jpg" alt="Vasos">
+        </div>
+        <div class="carrossel-slide">
+          <img src="../../../images/taylor-heery-ZSgWcW70cTs-unsplash.jpg" alt="Ferramenta">
+        </div>
+        <div class="carrossel-slide">
+          <img src="../../../images/yana-hurska-_XFuSKNyNko-unsplash.jpg" alt="Vaso cerâmica">
+        </div>
+        <div class="carrossel-slide">
+          <img src="../../../images/yana-hurska-4aZVPs0Zy_8-unsplash.jpg" alt="Couro">
+        </div>
+        <div class="carrossel-slide">
+          <img src="../../../images/yana-hurska-ikCYTyda3ec-unsplash.jpg" alt="Tecido">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section class="sobre reveal" id="sobre">
+    <div class="sobre-left">
+      <p class="label">Sobre</p>
+      <h2>São Paulo,<br>desde 2021.</h2>
+    </div>
+    <div class="sobre-right">
+      <p>Cais Studio nasceu da recusa ao descartável. Objetos para quem compra uma vez e guarda para sempre. Cada material envelhece — e melhora com o uso.</p>
+      <a href="#" class="cta">Conheça a história <span class="arrow">→</span></a>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="newsletter reveal" id="contato">
+    <h2>Novidades do ateliê.</h2>
+    <p>Lançamentos, processo e bastidores. Sem frequência fixa. Só quando há algo real para dizer.</p>
+    <div class="newsletter-form">
+      <input type="email" placeholder="seu@email.com">
+      <button type="submit">Entrar na lista <span class="arrow">→</span></button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-brand">Cais Studio — Feito devagar.</span>
+    <div class="footer-links">
+      <a href="#">Coleção</a>
+      <a href="#">Processo</a>
+      <a href="#">Sobre</a>
+      <a href="#">Contato</a>
+    </div>
+    <span class="footer-copy">© 2026 Cais Studio. São Paulo, Brasil.</span>
+  </footer>
+
+  <script>
+    // Hero bg ken burns
+    window.addEventListener('load', () => {
+      document.getElementById('heroBg').classList.add('loaded');
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── Carrossel ──
+    const trackWrap = document.querySelector('.carrossel-track-wrap');
+    const track = document.getElementById('carrosselTrack');
+    const slides = track.querySelectorAll('.carrossel-slide');
+
+    const GAP = 20;
+    const VISIBLE = 3;
+    const total = slides.length;
+    let current = 0;
+
+    const slideW = () => slides[0].offsetWidth + GAP;
+    const maxIdx  = () => total - VISIBLE;
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(idx, maxIdx()));
+      track.classList.remove('no-transition');
+      track.style.transform = `translateX(-${current * slideW()}px)`;
+    }
+
+    document.getElementById('btnPrev').addEventListener('click', () => goTo(current - 1));
+    document.getElementById('btnNext').addEventListener('click', () => goTo(current + 1));
+
+    // ── Clique lateral ──
+    trackWrap.addEventListener('click', (e) => {
+      if (didDrag) return; // não avança se foi drag
+      const rect = trackWrap.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      if (x < rect.width * 0.25)      goTo(current - 1);
+      else if (x > rect.width * 0.75) goTo(current + 1);
+    });
+
+    // ── Drag com mouse ──
+    let startX = 0;
+    let startOffset = 0;
+    let isDragging = false;
+    let didDrag = false;
+
+    trackWrap.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      didDrag = false;
+      startX = e.clientX;
+      startOffset = current * slideW();
+      track.classList.add('no-transition');
+      trackWrap.classList.add('dragging');
+      e.preventDefault();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const delta = startX - e.clientX;
+      if (Math.abs(delta) > 4) didDrag = true;
+      const newOffset = Math.max(0, Math.min(startOffset + delta, maxIdx() * slideW()));
+      track.style.transform = `translateX(-${newOffset}px)`;
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      trackWrap.classList.remove('dragging');
+      if (didDrag) {
+        const delta = startX - e.clientX;
+        if (delta > 60)       goTo(current + 1);
+        else if (delta < -60) goTo(current - 1);
+        else                  goTo(current); // snap back
+      }
+    });
+
+    // ── Touch ──
+    let touchStartX = 0;
+    trackWrap.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      track.classList.add('no-transition');
+    }, { passive: true });
+
+    trackWrap.addEventListener('touchend', (e) => {
+      const delta = touchStartX - e.changedTouches[0].clientX;
+      if (delta > 50)       goTo(current + 1);
+      else if (delta < -50) goTo(current - 1);
+      else                  goTo(current);
+    });
+  </script>
+
+</body>
+</html>
